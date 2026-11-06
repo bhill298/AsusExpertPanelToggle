@@ -1,0 +1,16 @@
+# Compiled binaries and build intermediates
+*.exe
+*.dll
+*.pdb
+**/bin/
+**/obj/
+/build/
+
+# Local SDK state and IDE settings
+.dotnet/
+.vs/
+*.user
+*.suo
+
+# Generated window inspection report
+/windows.txt
