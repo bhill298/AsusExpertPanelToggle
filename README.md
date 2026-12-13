@@ -1,61 +1,37 @@
 # ToggleExpertPanel
 
-A small Windows launcher that toggles ASUS ExpertPanel. This is the former
-`ToggleExpertPanelFast` implementation, renamed to `ToggleExpertPanel`; the older
-implementations have been removed.
+Show or hide ASUS ExpertPanel with a Windows shortcut or hotkey.
 
-When the panel is visible, the launcher sends its windows a deactivation message
-so ExpertPanel can dismiss itself. Otherwise it invokes ExpertPanel's tray icon
-callback, falling back to starting `panel.exe --openPanel=true` if no tray icon
-can be invoked. A named mutex prevents overlapping launcher instances.
+## Build and use
 
-## Requirements
+You'll need Windows and the .NET Framework 4.x C# compiler. If ExpertPanel is installed somewhere other than `C:\Program Files\ASUS ExpertPanel\panel.exe`, change `PanelPath` in [ToggleExpertPanel.cs](ToggleExpertPanel.cs) before building.
 
-- Windows with .NET Framework 4.x (including its C# compiler for rebuilding).
-- ASUS ExpertPanel installed at `C:\Program Files\ASUS ExpertPanel\panel.exe`.
-  If installed elsewhere, edit `PanelPath` in `ToggleExpertPanel.cs` and rebuild.
-
-The tray callback depends on ASUS ExpertPanel's WinForms implementation and may
-need adjustment if ASUS changes it.
-
-## Rebuild
-
-From PowerShell in this directory:
+Build the launcher from PowerShell in this directory.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-The script uses the Windows .NET Framework C# compiler to produce
-`ToggleExpertPanel.exe` next to the source. No NuGet packages or .NET SDK are
-required for the launcher. Executables and other generated outputs are ignored
-by Git; rebuild after cloning.
+Right-click the resulting `ToggleExpertPanel.exe` and create a shortcut. In the shortcut's **Properties → Shortcut**, click **Shortcut key**, press the key combination you want and click **OK**.
 
-## Use
+## Troubleshooting
 
-Run `ToggleExpertPanel.exe`, or point a Windows shortcut or hotkey at it.
-Run it again to toggle the panel. Errors appear in a message box.
+The launcher uses ExpertPanel's tray icon when available. If an ASUS update changes how the icon works, the launcher may fall back to starting `panel.exe --openPanel=true`.
 
-To record matching windows and tray icon information without toggling the panel:
+To see which windows and tray icon the launcher found, run
 
 ```powershell
 .\ToggleExpertPanel.exe --inspect
 ```
 
-This writes `windows.txt` beside the executable. That directory must be writable.
-The report is generated diagnostic output and is ignored by Git.
+Open `windows.txt` beside the executable. An empty report means the launcher found no matching windows. Check that ExpertPanel is running and that `PanelPath` matches its location. The folder must be writable.
 
-## Optional inspection utility
+## Inspect the ExpertPanel assembly
 
-`Inspect/Program.cs` and `Inspect/Inspect.csproj` are a development helper for
-printing IL from selected methods in ExpertPanel's managed assembly. This helper
-requires the .NET 10 SDK and is not needed to build or run the launcher.
+To print the IL for matching types and methods, install the .NET 10 SDK and run
 
 ```powershell
 dotnet run --project .\Inspect\Inspect.csproj -- NotifyIcon
 ```
 
-Arguments filter type and method names (case-insensitive substrings); supply at
-least one filter to get output. The default assembly is
-`C:\Program Files\ASUS ExpertPanel\panel.dll`. Set `INSPECT_ASSEMBLY` to inspect a
-different assembly. Its `bin/` and `obj/` outputs are ignored by Git.
+Pass one or more case-insensitive name fragments. The utility reads `C:\Program Files\ASUS ExpertPanel\panel.dll` by default. Set `INSPECT_ASSEMBLY` to use a different file.

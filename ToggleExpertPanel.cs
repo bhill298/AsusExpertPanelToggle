@@ -94,7 +94,7 @@ internal static class ToggleExpertPanel
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "ExpertPanel toggle", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Could not " + (args.Length > 0 && args[0] == "--inspect" ? "write the ExpertPanel window report." : "toggle ExpertPanel at " + PanelPath + ".") + Environment.NewLine + ex.Message, "ExpertPanel toggle", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally { mutex.ReleaseMutex(); }
         }
